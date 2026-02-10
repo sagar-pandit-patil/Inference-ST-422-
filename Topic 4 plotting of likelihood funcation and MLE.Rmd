@@ -1,0 +1,179 @@
+---
+title: "Topic 4- Plotting of Likelihood function and MLE"
+author: "Sagar  Patil"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+#1
+```{r}
+set.seed(123)
+n=50
+lambda=2.8
+x=rpois(n,lambda)
+lambda=seq(0,10,by=0.01)
+
+likelihood=function(lambda){
+  exp(-n*lambda)*lambda^sum(x)
+}
+plot(lambda,likelihood(lambda), xlab="lambda", ylab="Likelihood",main = "Likelihood function plotting")
+abline(v=mean(x),col=3)
+optimise(likelihood,interval = c(0,10),maximum = TRUE)
+mean(x)
+
+
+
+```
+#2
+```{r}
+set.seed(123)
+n=50
+p=0.6
+x=rbinom(n,1,p)
+pval=seq(0.01,0.99,by=0.001)
+l=function(p){
+ l= (p^sum(x))*(1-p)^(length(x)-sum(x))
+  return(l)
+}
+
+like=l(pval)
+plot(pval,like, xlab="lambda", ylab="Likelihood",main = "Likelihood function plotting")
+abline(v=mean(x),col=3)
+optimise(l,interval = c(0,5),maximum = TRUE)
+mean(x)
+```
+#3
+```{r}
+n=50
+x=rnorm(n, 4.6, 1)
+#i)
+mu=seq(0,8,length.out=500)
+likel_mu=function(mu){
+  (1/(2*pi*1))^(n/2)*exp(-1/2*(sum(x^2)+n*mu^2-2*mu*sum(x)))
+  
+}
+plot(mu, likel_mu(mu),
+     xlab = "Diff val of mu",
+     ylab = "L(mu)",
+     main = "Likelihood function plotting")
+
+abline(v = mean(x), col = "red")
+abline(v = 4.6, col = "blue")
+abline(v=median(x),col="pink")
+optimize(likel_mu,interval = c(0,8), maximum = T)
+
+#ii)
+si=seq(0,4,length.out=500)
+likel_sig=function(si){
+  (1/(sqrt(2*pi*si)))^n*exp(-1/(2*si)*sum((x-4.6)^2))
+}
+plot(si,likel_sig(si))
+abline(v =(1/n)*sum((x-mean(x)^2)), col = 2)
+abline(v = (1/n)*sum(x-4.6)^2), col =3)
+abline(v=1,col=4)
+optimize(f=likel_sig,interval = c(0,2), maximum = T)
+```
+#4)
+```{r}
+n=50
+x=rexp(50,1/15.2)
+xbar=mean(x)
+theta=seq(1,40,length.out=600)
+likel_exp=(1 / (theta^n)) * exp(-sum(x) / theta)
+
+plot(theta, likel_exp,
+     type = "l",
+     xlab = expression(theta),
+     ylab = "L(theta)",
+     main = "Likelihood Function for Exponential(mean = theta)")
+abline(v=mean(x),col="red")
+abline(v=15.2,col="pink")
+```
+
+#5)
+```{r}
+
+x <- c(2.06874, 5.82498, 2.65698, 3.58650, 2.78196,
+       1.36005, 4.49083, 5.74037, 3.41361, 1.36519)
+n=length(x)
+x_n=max(x)
+xbar=mean(x)
+theta=seq(0,10,length.out=1000)
+likel_un=ifelse(theta>x_n,1/(theta^n),0)
+plot(theta,likel_un)
+abline(v=max(x),col="red")
+abline(v=2*xbar,col="yellow")
+```
+#ex 6)
+```{r}
+n=50
+mu=4
+sigma=1
+y=runif(1000*n)
+x=mu-sigma*log(y)
+likel_expp=function(theta){
+  ifelse(theta<min(x),exp(-(sum(x-mu))), 0)
+}
+val=seq(0,15,length.out=1000)
+plot(theta,likel_expp(val))
+```
+#ex8)
+```{r}
+set.seed(123)
+n=50
+x=rcauchy(50,2.5,1)
+u=c(median(x), rep(0,9))
+I_x=1/2
+# Fisher Scoring Method
+for (i in 1:length(u)) {
+  y=x-u[i]
+  
+  d_l=2*sum(y/(1+y^2))  # dlogL/dmu
+  
+  u[i+1]=u[i] + d_l/(n*I_x)
+}
+#Newton–Raphson Method (R code)
+u=numeric(10)
+u[1]=median(x)
+for (i in 1:(length(u)-1)){
+  y=x-u[i]
+  # First derivative
+  d_l <- 2 * sum(y / (1 + y^2))
+  # # Second derivative
+  d2_l <- 2 * sum((y^2 - 1) / (1 + y^2)^2)
+  u[i+1] <- u[i] - d_l / d2_l
+}
+u
+```
+#9)
+```{r}
+x <- c(152,152,115,109,137,88,94,77,160,83,165,125,40,128,123,136,101,62,153,69)
+n=length(x)
+xbar=mean(x)
+var_x=(n-1)/n*var(x)
+GM=prod(x)^(1/n)
+diff=1; eps=0.0001;
+p=xbar^2/var_x
+p_val=numeric(0)
+p_val[1]=p
+i=1
+while (diff > eps)
+  {
+  n_p=log(p)-digamma(p)-log(xbar/GM)
+  d_p=-n*trigamma(p)
+  p_new=p-n_p/d_p
+  diff=abs(p_new-p);
+  p=p_new
+  p_val[i]=p
+  i=i+1
+}
+p_val_mle=p_val[length(p_val)]
+cat("The MLE of p is", p_val_mle,"\n")
+sigma_hat_mle= xbar/p_val_mle
+cat("The MLE of sigma is",sigma_hat_mle,"\n")
+```
+
